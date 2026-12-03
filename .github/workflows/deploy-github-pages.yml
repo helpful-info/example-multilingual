@@ -3,6 +3,10 @@ env:
   # FEATURES:
   # ###########################################################################
   #
+  # (Optional) The full public URL that the HIA-instance will use (Should start with `https://`)
+  #  - Only necessary to set when you want to override the (GitHub Pages) default URL.
+  HIA_PUBLIC_URL: ''
+  #
   # For offline support: (set to 'true' / 'false')
   NG_USE_SERVICE_WORKER: 'true'
   #
