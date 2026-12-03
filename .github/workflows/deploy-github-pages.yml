@@ -21,9 +21,10 @@ env:
   NG_USE_SEARCH_VIA_API: 'false'
   #
   # (Optional) URL of the HIA-Search-API. Start with 'https://'
-  SEARCH_API: '${{ vars.SEARCH_API }}'
+  SEARCH_API: ''
   #
   # Enable Feedback-prompt on Sub-Category and Offer pages (set to 'true' / 'false')
+  #   - Requires configuration in the sheet for each region.
   NG_USE_FEEDBACK_PROMPT: 'true'
   #
   # Use the language-switcher to switch between Regions (set to 'true' / 'false')
@@ -138,11 +139,11 @@ env:
   # Analytics/Monitoring:
   # ###########################################################################
   #
-  # Matomo;
+  # (Optional) Matomo;
   MATOMO_CONNECTION_STRING: '${{ vars.MATOMO_CONNECTION_STRING }}'
-  # GoatCounter;
+  # (Optional) GoatCounter;
   GOATCOUNTER_CONNECTION_STRING: '${{ vars.GOATCOUNTER_CONNECTION_STRING }}'
-  # Azure Monitor / ApplicationInsights;
+  # (Optional) Azure Monitor / ApplicationInsights;
   AI_CONNECTION_STRING: '${{ vars.AI_CONNECTION_STRING }}'
 
 # #############################################################################
@@ -157,8 +158,6 @@ on:
   workflow_dispatch:
   push:
     branches: ['main']
-    paths-ignore:
-      - '*.md'
 
 permissions:
   actions: read
@@ -172,8 +171,6 @@ concurrency:
 
 jobs:
   deploy:
-    # Skip initial run directly after template instantiation
-    if: github.event.created != true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -181,8 +178,12 @@ jobs:
 
     steps:
       - name: Verify ENV configuration
-        if: env.REGIONS_SHEET_IDS == 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' || env.TXT_APP_NAME == ''
-        run: 'echo "Please change the ENV configuration to real-world values." && exit 1'
+        if: env.REGIONS_SHEET_IDS == 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+        run: |
+          echo "### ⚠️ Missing Google Spreadsheet ID" >> "$GITHUB_STEP_SUMMARY"
+          echo "Set the appropriate Google Spreadsheet ID in \`REGIONS_SHEET_IDS\`, instead of the default/placeholder-value: \`xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Edit [\`.github/workflows/deploy-github-pages.yml\`](../../edit/main/.github/workflows/deploy-github-pages.yml) to fix." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error file=.github/workflows/deploy-github-pages.yml::Please change the ENV configuration to real-world values" && exit 1
 
       - name: Checkout
         uses: actions/checkout@v7
